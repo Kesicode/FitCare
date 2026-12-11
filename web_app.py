@@ -772,7 +772,7 @@ def make_handler(runtime: FitCareWebRuntime):
                     code = str(body.get("code", "")).strip()
                     name_en = str(body.get("name_en", "")).strip()
                     if not name_en:
-                        return self._send_json({"ok": False, "error": "English Name is required."}, status=HTTPStatus.BAD_REQUEST)
+                        return self._send_json({"ok": False, "error": "Exercise Name is required."}, status=HTTPStatus.BAD_REQUEST)
                     name_zh = str(body.get("name_zh", "")).strip() or name_en
                     down_a = int(body.get("down_angle", 155))
                     up_a = int(body.get("up_angle", 60))

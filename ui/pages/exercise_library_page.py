@@ -58,8 +58,6 @@ class CustomExerciseDialog(QDialog):
         self.code_input.setPlaceholderText("e.g. hammer_curl")
         self.name_en_input = QLineEdit()
         self.name_en_input.setPlaceholderText("e.g. Hammer Curl")
-        self.name_zh_input = QLineEdit()
-        self.name_zh_input.setPlaceholderText("例如：锤式弯举")
 
         self.down_spin = QSpinBox()
         self.down_spin.setRange(10, 180)
@@ -77,8 +75,7 @@ class CustomExerciseDialog(QDialog):
         self.leg_check = QCheckBox("Independent Left/Right Leg Counting" if not zh else "左右腿独立计数")
 
         form.addRow("Exercise ID:", self.code_input)
-        form.addRow("English Name:", self.name_en_input)
-        form.addRow("Chinese Name:", self.name_zh_input)
+        form.addRow("Exercise Name:", self.name_en_input)
         form.addRow("Down Threshold (°):", self.down_spin)
         form.addRow("Up Threshold (°):", self.up_spin)
         form.addRow("Joint Angle Preset:", self.preset_combo)
@@ -102,9 +99,9 @@ class CustomExerciseDialog(QDialog):
         code = self.code_input.text().strip()
         name_en = self.name_en_input.text().strip()
         if not code or not name_en:
-            QMessageBox.warning(self, "Validation", "Please provide both Exercise ID and English Name.")
+            QMessageBox.warning(self, "Validation", "Please provide both Exercise ID and Exercise Name.")
             return
-        name_zh = self.name_zh_input.text().strip() or name_en
+        name_zh = name_en
         down_a = self.down_spin.value()
         up_a = self.up_spin.value()
         _, left_kp, right_kp = self.preset_combo.currentData()

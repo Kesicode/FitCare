@@ -12,7 +12,7 @@ An intelligent desktop AI fitness assistant built on real-time computer vision t
 - **Live Training**: Real-time webcam / video-file pose tracking via RTMPose, COCO-17 skeleton & joint-angle visualization, Start / Pause / Stop & Finish session timer, live movement phase status, measurable AI form observations, rate-limited voice guidance, and post-workout summary intelligence.
 - **Exercise Library**: Searchable & filterable exercise catalog with Start → Target vector pose diagrams, targeted muscle groups, difficulty tags, execution instructions, camera framing tips, and a Custom Exercise Creator persisted to `data/exercises.json`.
 - **Workout History & Analytics**: Historical session & daily workout log, 7D/14D/30D & Recent Active trend charts, exercise-wise progress breakdown, personal records (PRs), monthly calendar heatmap, and daily goal tracking.
-- **Profile & Settings**: Personalized display name, fitness focus, body weight & metric/imperial units, accent theme presets, EN/中文 bilingual interface, camera & RTMPose model preferences, audio & voice coaching settings, and daily/weekly targets.
+- **Profile & Settings**: Personalized display name, fitness focus, body weight & metric/imperial units, accent theme presets, camera & RTMPose model preferences, audio & voice coaching settings, and daily/weekly targets.
 
 ---
 
