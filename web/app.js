@@ -1399,14 +1399,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     const el = document.getElementById("loadingScreen");
     if (el) el.classList.add("is-hidden");
   };
-  const fallbackTimer = setTimeout(hideLoadingScreen, 4000);
+  const minDelay = new Promise((resolve) => setTimeout(resolve, 3500));
+  const fallbackTimer = setTimeout(hideLoadingScreen, 6000);
 
   // Initial load
   try {
-    await loadDashboard();
-    applyTranslations();
+    await Promise.all([
+      loadDashboard().then(() => applyTranslations()),
+      minDelay,
+    ]);
   } catch (err) {
     showToast("Failed to load initial workspace data.", true);
+    await minDelay;
   } finally {
     clearTimeout(fallbackTimer);
     hideLoadingScreen();
