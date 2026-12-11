@@ -10,6 +10,21 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body data-accent="lime">
+  <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-logo" aria-hidden="true">
+        <svg viewBox="0 0 38 38" width="52" height="52">
+          <rect x="1.5" y="1.5" width="35" height="35" rx="9" fill="#E9F5F2" stroke="var(--accent)" stroke-width="1.6" />
+          <path d="M11 28 L11 10 L27 10 M11 19 L23 19" fill="none" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+          <path class="brand-c" d="M27.7 22.3 A3.8 3.8 0 1 0 27.7 27.7" fill="none" stroke="#142A27" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="loading-title">FitCare</div>
+      <div class="loading-sub">Preparing your training workspace...</div>
+      <div class="loading-bar-track"><div class="loading-bar-fill"></div></div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Left Navigation Sidebar -->
     <aside class="sidebar">

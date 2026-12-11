@@ -1395,8 +1395,21 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("saveSettingsBtn").addEventListener("click", saveSettings);
   document.getElementById("testVoiceBtn").addEventListener("click", () => apiPost("/api/voice/test"));
 
+  const hideLoadingScreen = () => {
+    const el = document.getElementById("loadingScreen");
+    if (el) el.classList.add("is-hidden");
+  };
+  const fallbackTimer = setTimeout(hideLoadingScreen, 4000);
+
   // Initial load
-  await loadDashboard();
-  applyTranslations();
+  try {
+    await loadDashboard();
+    applyTranslations();
+  } catch (err) {
+    showToast("Failed to load initial workspace data.", true);
+  } finally {
+    clearTimeout(fallbackTimer);
+    hideLoadingScreen();
+  }
 });
 
