@@ -36,11 +36,12 @@ class BrandLogoMark(QWidget):
         painter.setPen(QPen(accent, max(2.4, w * 0.095), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
         painter.drawPath(path)
 
-        # Motion dot accent
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(QBrush(QColor("#F5F7FA")))
-        dot_r = max(2.2, w * 0.08)
-        painter.drawEllipse(QRectF(w * 0.66 - dot_r, h * 0.67 - dot_r, dot_r * 2, dot_r * 2))
+        # Small 'C' mark at bottom-right (FitCare)
+        c_r = max(3.0, w * 0.10)
+        c_rect = QRectF(w * 0.66 - c_r, h * 0.67 - c_r, c_r * 2, c_r * 2)
+        painter.setPen(QPen(QColor("#F5F7FA"), max(2.0, w * 0.068), Qt.SolidLine, Qt.RoundCap))
+        painter.setBrush(Qt.NoBrush)
+        painter.drawArc(c_rect, 45 * 16, 270 * 16)
         painter.end()
 
 
