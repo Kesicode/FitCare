@@ -90,6 +90,7 @@ data/user_profile.json
 /output/
 /build_portable/
 /release/
+/public/
 
 # Ignore OS files
 .DS_Store

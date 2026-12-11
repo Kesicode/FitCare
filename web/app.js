@@ -175,8 +175,283 @@ function showToast(message, isError = false) {
   }, 3000);
 }
 
+const DEFAULT_POSE_PTS = [
+  [0.5, 0.14], [0.48, 0.12], [0.52, 0.12], [0.46, 0.14], [0.54, 0.14],
+  [0.36, 0.28], [0.64, 0.28], [0.3, 0.44], [0.7, 0.44], [0.28, 0.58], [0.72, 0.58],
+  [0.42, 0.54], [0.58, 0.54], [0.4, 0.74], [0.6, 0.74], [0.4, 0.92], [0.6, 0.92],
+];
+
+const staticSession = {
+  session_state: "ready",
+  exercise_type: "squat",
+  reps: 0,
+  incomplete_reps: 0,
+  stage: null,
+  angle: null,
+  started_at: null,
+  accumulated_sec: 0,
+  rep_event_id: 0,
+  camera_running: false,
+  source_mode: "idle",
+  camera_error: null,
+  camera_id: 0,
+  model_mode: "balanced",
+  device: "cpu",
+  gpu_available: false,
+  mirror_mode: true,
+  show_skeleton: true,
+  rotation_mode: false,
+  voice_guidance: true,
+  sound_effects: true,
+};
+
+function readStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStore(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch {}
+}
+
+async function getStaticExercises() {
+  if (state._staticExercises) return state._staticExercises;
+  let rawEx = {};
+  try {
+    const res = await fetch("/data/exercises.json");
+    if (res.ok) {
+      const json = await res.json();
+      rawEx = json.exercises || {};
+    }
+  } catch {}
+  const custom = readStore("fitcare_custom_exercises", {});
+  const merged = { ...rawEx, ...custom };
+  const list = Object.entries(merged).map(([code, cfg]) => {
+    const isLeg = Boolean(cfg.is_leg_exercise);
+    const cat = isLeg ? "Lower Body" : (code.includes("situp") || code.includes("crunch") ? "Core" : "Upper Body");
+    return {
+      code,
+      name: cfg.name_en || code,
+      name_en: cfg.name_en || code,
+      category: cat,
+      category_en: cat,
+      difficulty: "Standard",
+      down_angle: cfg.down_angle ?? 155,
+      up_angle: cfg.up_angle ?? 60,
+      kcal_per_rep: 0.32,
+      muscles: [cat],
+      instructions: ["Position yourself inside the camera frame.", "Perform smooth, controlled repetitions."],
+      cues: ["Keep posture aligned throughout the movement."],
+      camera_tip: "Keep your full target joint visible in frame.",
+      poses: { start: DEFAULT_POSE_PTS, peak: DEFAULT_POSE_PTS },
+      angle_point: cfg.angle_point || (cfg.keypoints && cfg.keypoints.right) || [6, 8, 10],
+      is_builtin: !custom[code],
+    };
+  });
+  state._staticExercises = list;
+  return list;
+}
+
+function getStaticElapsed() {
+  let total = staticSession.accumulated_sec;
+  if (staticSession.session_state === "active" && staticSession.started_at) {
+    total += Math.max(0, (Date.now() - staticSession.started_at) / 1000);
+  }
+  return Math.floor(total);
+}
+
+function getStaticStatePayload() {
+  return {
+    ...staticSession,
+    elapsed_seconds: getStaticElapsed(),
+    avg_rep_seconds: null,
+    form_consistency_score: null,
+    coaching: {
+      status_label: staticSession.session_state === "active" ? "Tracking" : "Ready",
+      observation: "Cloud web preview active. Use Browser Cam for live video or run python web_app.py locally for RTMPose AI tracking.",
+      suggestion: "Press Start and use + / - or Browser Cam to log sets.",
+      quality: "neutral",
+    },
+    cam_fps: 0,
+    ai_fps: 0,
+  };
+}
+
+async function handleStaticApi(method, url, payload = {}) {
+  const path = url.split("?")[0];
+  const profile = readStore("fitcare_profile", {
+    display_name: "Athlete",
+    fitness_goal: "General Fitness",
+    units: "metric",
+    body_weight_kg: 70,
+    training_frequency_days: 5,
+    preferred_exercises: ["squat", "pushup", "overhead_press"],
+    theme_accent: "lime",
+    language: "en",
+    sound_effects: true,
+    voice_guidance: true,
+    camera_id: 0,
+    model_mode: "balanced",
+    mirror_mode: true,
+    show_skeleton: true,
+    rotation_mode: false,
+    device: "cpu",
+  });
+  const goals = readStore("fitcare_goals", {
+    daily: { squat: 20, pushup: 30, situp: 30, bicep_curl: 15, lateral_raise: 15, overhead_press: 15 },
+    weekly: { total_workouts: 5 },
+  });
+  const history = readStore("fitcare_history", []);
+  const exercises = await getStaticExercises();
+
+  if (path === "/api/exercises") return { exercises };
+  if (path === "/api/state") return getStaticStatePayload();
+  if (path === "/api/dashboard") {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayEntries = history.filter((h) => String(h.timestamp || "").startsWith(todayStr));
+    const exCounts = {};
+    let totalReps = 0, totalDur = 0, totalKcal = 0;
+    todayEntries.forEach((e) => {
+      totalReps += Number(e.reps || 0);
+      totalDur += Number(e.duration_seconds || 0);
+      totalKcal += Number(e.estimated_calories || 0);
+      exCounts[e.exercise_type] = (exCounts[e.exercise_type] || 0) + Number(e.reps || 0);
+    });
+    return {
+      profile,
+      language: "en",
+      today: { total_reps: totalReps, duration_seconds: totalDur, estimated_calories: totalKcal, session_count: todayEntries.length, exercises: exCounts },
+      weekly: { days_worked_out: new Set(history.map((h) => String(h.timestamp || "").slice(0, 10))).size },
+      goals,
+      series_7d: [],
+      recent_history: history.slice(0, 8),
+      exercises,
+    };
+  }
+  if (path === "/api/history") {
+    const totalReps = history.reduce((a, b) => a + Number(b.reps || 0), 0);
+    const totalDur = history.reduce((a, b) => a + Number(b.duration_seconds || 0), 0);
+    return {
+      lifetime: { total_reps: totalReps, active_days: new Set(history.map((h) => String(h.timestamp || "").slice(0, 10))).size, total_sessions: history.length, total_duration_seconds: totalDur },
+      trend: [],
+      entries: history,
+      personal_records: {},
+      exercise_totals: {},
+      weekly: { days_worked_out: 0 },
+      monthly: { days_worked_out: 0, daily_progress: {} },
+      goals,
+      exercises,
+    };
+  }
+  if (path === "/api/profile") {
+    if (method === "GET") return { profile, goals, gpu_available: false, exercises };
+    const nextProf = { ...profile, ...(payload.profile || {}), language: "en" };
+    writeStore("fitcare_profile", nextProf);
+    if (payload.daily_goals) goals.daily = { ...goals.daily, ...payload.daily_goals };
+    if (payload.weekly_days) goals.weekly = { total_workouts: Number(payload.weekly_days) };
+    writeStore("fitcare_goals", goals);
+    return { ok: true, profile: nextProf, goals, language: "en" };
+  }
+  if (path === "/api/session/start") {
+    staticSession.reps = 0;
+    staticSession.accumulated_sec = 0;
+    staticSession.started_at = Date.now();
+    staticSession.session_state = "active";
+    return getStaticStatePayload();
+  }
+  if (path === "/api/session/pause") {
+    if (staticSession.session_state === "active") {
+      staticSession.accumulated_sec = getStaticElapsed();
+      staticSession.started_at = null;
+      staticSession.session_state = "paused";
+    } else if (staticSession.session_state === "paused") {
+      staticSession.started_at = Date.now();
+      staticSession.session_state = "active";
+    }
+    return getStaticStatePayload();
+  }
+  if (path === "/api/session/reset") {
+    staticSession.reps = 0;
+    staticSession.accumulated_sec = 0;
+    staticSession.started_at = staticSession.session_state === "active" ? Date.now() : null;
+    return getStaticStatePayload();
+  }
+  if (path === "/api/session/adjust") {
+    staticSession.reps = Math.max(0, staticSession.reps + Number(payload.delta || 0));
+    if (Number(payload.delta || 0) > 0) staticSession.rep_event_id += 1;
+    return getStaticStatePayload();
+  }
+  if (path === "/api/session/stop") {
+    const dur = getStaticElapsed();
+    staticSession.accumulated_sec = 0;
+    staticSession.started_at = null;
+    staticSession.session_state = "ready";
+    const ex = exercises.find((e) => e.code === staticSession.exercise_type);
+    return {
+      exercise_type: staticSession.exercise_type,
+      exercise_name: ex ? ex.name : staticSession.exercise_type,
+      reps: staticSession.reps,
+      incomplete_reps: 0,
+      duration_seconds: dur,
+      avg_rep_seconds: null,
+      form_consistency_score: null,
+      estimated_calories: Number((staticSession.reps * 0.32).toFixed(1)),
+      strengths: [`Completed ${staticSession.reps} repetitions.`],
+      improvements: ["Run local python web_app.py for full RTMPose AI form analysis."],
+      is_new_session_pr: false,
+      is_new_daily_pr: false,
+    };
+  }
+  if (path === "/api/session/save") {
+    const s = payload && payload.reps != null ? payload : await handleStaticApi("POST", "/api/session/stop");
+    if ((s.reps || 0) <= 0 && (s.duration_seconds || 0) < 3) {
+      return { ok: false, error: "Complete at least 1 rep or 3 seconds before saving.", state: getStaticStatePayload() };
+    }
+    history.unshift({ ...s, timestamp: new Date().toISOString().replace("T", " ").slice(0, 19) });
+    writeStore("fitcare_history", history.slice(0, 150));
+    staticSession.reps = 0;
+    staticSession.accumulated_sec = 0;
+    staticSession.started_at = null;
+    staticSession.session_state = "ready";
+    return { ok: true, state: getStaticStatePayload() };
+  }
+  if (path === "/api/camera/settings") {
+    Object.assign(staticSession, payload || {});
+    return getStaticStatePayload();
+  }
+  if (path === "/api/camera/start") {
+    return { ok: false, error: "Local OpenCV camera requires running python web_app.py locally. Use Browser Cam instead." };
+  }
+  if (path === "/api/camera/stop") {
+    staticSession.camera_running = false;
+    return { ok: true };
+  }
+  if (path === "/api/exercises/custom") {
+    const nameEn = String(payload.name_en || "").trim();
+    if (!nameEn) return { ok: false, error: "Exercise Name is required." };
+    const code = String(payload.code || nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "_")).trim();
+    const custom = readStore("fitcare_custom_exercises", {});
+    custom[code] = { ...payload, name_en: nameEn, name_zh: nameEn };
+    writeStore("fitcare_custom_exercises", custom);
+    state._staticExercises = null;
+    return { ok: true, code, exercises: await getStaticExercises() };
+  }
+  return { ok: true };
+}
+
 async function apiGet(url) {
+  if (state.staticMode) return handleStaticApi("GET", url);
   const res = await fetch(url);
+  if (res.status === 404 || res.status === 405) {
+    state.staticMode = true;
+    return handleStaticApi("GET", url);
+  }
   if (!res.ok) {
     throw new Error(`Request failed (${res.status})`);
   }
@@ -184,11 +459,16 @@ async function apiGet(url) {
 }
 
 async function apiPost(url, payload = {}) {
+  if (state.staticMode) return handleStaticApi("POST", url, payload);
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
+  if (res.status === 404 || res.status === 405) {
+    state.staticMode = true;
+    return handleStaticApi("POST", url, payload);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok && data.ok === undefined) {
     return { ok: false, error: data.error || `Request failed (${res.status})` };
@@ -588,6 +868,14 @@ async function startBrowserCamera() {
     vid.srcObject = stream;
     await vid.play();
     document.getElementById("videoPlaceholder").style.display = "none";
+    const stopCamBtn = document.getElementById("stopCamBtn");
+    if (stopCamBtn) stopCamBtn.hidden = false;
+    if (state.staticMode) {
+      vid.hidden = false;
+      document.getElementById("browserAnnotatedImg").hidden = true;
+      return;
+    }
+    vid.hidden = true;
     document.getElementById("browserAnnotatedImg").hidden = false;
 
     const canvas = document.getElementById("browserCaptureCanvas");
@@ -626,6 +914,11 @@ function stopBrowserCamera() {
   if (state.browserStream) {
     state.browserStream.getTracks().forEach((tr) => tr.stop());
     state.browserStream = null;
+  }
+  const vid = document.getElementById("browserVideoEl");
+  if (vid) {
+    vid.hidden = true;
+    vid.srcObject = null;
   }
 }
 
