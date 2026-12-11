@@ -1,0 +1,8 @@
+{
+  "name": "fitcare",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p public/assets public/data && cp -r web/* public/ && cp assets/Logo.png assets/count.mp3 assets/milestone.mp3 assets/succeed.mp3 public/assets/ && cp data/exercises.json public/data/exercises.json"
+  }
+}

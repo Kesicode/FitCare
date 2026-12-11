@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p public/assets public/data && cp -r web/* public/ && cp assets/Logo.png assets/count.mp3 assets/milestone.mp3 assets/succeed.mp3 public/assets/ && cp data/exercises.json public/data/exercises.json",
+  "buildCommand": "npm run build",
   "outputDirectory": "public",
   "rewrites": [
     { "source": "/((?!assets/|data/|styles\\.css|app\\.js).*)", "destination": "/index.html" }
