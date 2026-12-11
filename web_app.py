@@ -77,7 +77,7 @@ class FitCareWebRuntime:
     def __init__(self):
         self.lock = threading.RLock()
         self.profile_manager = ProfileManager()
-        T.set_language(self.profile_manager.get("language", "en"))
+        T.set_language("en")
 
         self.gpu_available = self._detect_cuda()
         self.device = "cuda" if (self.gpu_available and self.profile_manager.get("device") == "cuda") else "cpu"
@@ -802,9 +802,9 @@ def make_handler(runtime: FitCareWebRuntime):
                         "exercises": ExerciseCatalog.get_all_exercises(T.get_language()),
                     })
                 if path == "/api/profile":
-                    prof = body.get("profile", {})
-                    if "language" in prof:
-                        T.set_language(prof["language"])
+                    prof = dict(body.get("profile", {}))
+                    prof["language"] = "en"
+                    T.set_language("en")
                     runtime.profile_manager.update(prof)
                     runtime.update_settings(prof)
                     if "daily_goals" in body:

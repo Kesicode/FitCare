@@ -63,7 +63,6 @@
         <div class="topbar-title" id="headerPageTitle">Dashboard</div>
         <div class="topbar-actions">
           <span class="pill-badge" id="profilePill">Athlete • General Fitness</span>
-          <button class="btn btn-small btn-secondary" id="langToggleBtn">EN / 中文</button>
           <button class="btn btn-small btn-secondary" id="aboutBtn" data-i18n="about_btn">About FitCare</button>
         </div>
       </header>
@@ -431,12 +430,6 @@
                       <option value="cyan">Clear Blue</option>
                     </select>
                   </label>
-                  <label>Interface Language
-                    <select id="setLanguage">
-                      <option value="en">English</option>
-                      <option value="zh">中文 (Chinese)</option>
-                    </select>
-                  </label>
                 </div>
                 <label class="switch-row"><input type="checkbox" id="setSoundEffects" /> <span>Repetition &amp; Milestone Sound Effects</span></label>
                 <div class="voice-setting-row">
@@ -505,8 +498,7 @@
       <h2 class="page-title">Add Custom Exercise</h2>
       <div class="form-grid">
         <label>Exercise ID <input type="text" id="custCode" placeholder="e.g. hammer_curl" /></label>
-        <label>English Name <input type="text" id="custNameEn" placeholder="e.g. Hammer Curl" /></label>
-        <label>Chinese Name <input type="text" id="custNameZh" placeholder="e.g. 锤式弯举" /></label>
+        <label>Exercise Name <input type="text" id="custNameEn" placeholder="e.g. Hammer Curl" /></label>
         <label>Down Threshold (°) <input type="number" id="custDown" value="155" min="10" max="180" /></label>
         <label>Up Threshold (°) <input type="number" id="custUp" value="60" min="10" max="180" /></label>
         <label>Joint Preset

@@ -170,7 +170,8 @@ class ProfileSettingsPage(QWidget):
         self.lang_lbl = QLabel("Interface Language")
         self.lang_combo = QComboBox()
         self.lang_combo.addItem("English", "en")
-        self.lang_combo.addItem("中文 (Chinese)", "zh")
+        self.lang_lbl.setVisible(False)
+        self.lang_combo.setVisible(False)
 
         a_grid.addWidget(self.theme_lbl, 0, 0)
         a_grid.addWidget(self.theme_combo, 0, 1)

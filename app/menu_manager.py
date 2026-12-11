@@ -57,18 +57,6 @@ class MenuManager:
             act.triggered.connect(lambda _, k=key: self.main_window.navigate_to(k))
             mode_menu.addAction(act)
 
-        # Language menu
-        language_menu = menubar.addMenu(T.get("language_menu"))
-        self.main_window.english_action = QAction(T.get("english"), self.main_window, checkable=True)
-        self.main_window.english_action.setChecked(T.current_language == "en")
-        self.main_window.english_action.triggered.connect(lambda: self.main_window.change_language("en"))
-        language_menu.addAction(self.main_window.english_action)
-
-        self.main_window.chinese_action = QAction(T.get("chinese"), self.main_window, checkable=True)
-        self.main_window.chinese_action.setChecked(T.current_language == "zh")
-        self.main_window.chinese_action.triggered.connect(lambda: self.main_window.change_language("zh"))
-        language_menu.addAction(self.main_window.chinese_action)
-
         # Help menu
         help_menu = menubar.addMenu(T.get("help_menu"))
         about_action = QAction(T.get("about"), self.main_window)

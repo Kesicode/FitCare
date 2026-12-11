@@ -864,7 +864,6 @@ async function loadSettings() {
   document.getElementById("setBodyWeight").value = p.units === "imperial" ? (kg * 2.20462).toFixed(1) : kg.toFixed(1);
   document.getElementById("setWeeklyDays").value = p.training_frequency_days || weekly;
   document.getElementById("setThemeAccent").value = p.theme_accent || "lime";
-  document.getElementById("setLanguage").value = p.language || state.language;
   document.getElementById("setSoundEffects").checked = Boolean(p.sound_effects ?? true);
   document.getElementById("setVoiceGuidance").checked = Boolean(p.voice_guidance ?? true);
   document.getElementById("setCameraId").value = String(p.camera_id ?? 0);
@@ -904,7 +903,7 @@ async function saveSettings() {
     training_frequency_days: Number(document.getElementById("setWeeklyDays").value || 5),
     preferred_exercises,
     theme_accent: document.getElementById("setThemeAccent").value,
-    language: document.getElementById("setLanguage").value,
+    language: "en",
     sound_effects: document.getElementById("setSoundEffects").checked,
     voice_guidance: document.getElementById("setVoiceGuidance").checked,
     camera_id: Number(document.getElementById("setCameraId").value || 0),
@@ -937,14 +936,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     btn.addEventListener("click", () => navigateTo(btn.dataset.nav));
   });
   document.getElementById("dashStartBtn").addEventListener("click", () => launchTraining(""));
-
-  document.getElementById("langToggleBtn").addEventListener("click", async () => {
-    const next = state.language === "en" ? "zh" : "en";
-    await apiPost("/api/profile", { profile: { language: next } });
-    state.language = next;
-    applyTranslations();
-    navigateTo(state.page);
-  });
 
   // Modals (button, backdrop click, Escape key)
   const closeAllModals = () => {
@@ -1073,7 +1064,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const res = await apiPost("/api/exercises/custom", {
       code: document.getElementById("custCode").value,
       name_en: document.getElementById("custNameEn").value,
-      name_zh: document.getElementById("custNameZh").value,
+      name_zh: document.getElementById("custNameEn").value,
       down_angle: Number(document.getElementById("custDown").value),
       up_angle: Number(document.getElementById("custUp").value),
       left_keypoints,
