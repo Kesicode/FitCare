@@ -925,7 +925,7 @@ function stopBrowserCamera() {
 function startStatePolling() {
   if (state.pollTimer) clearInterval(state.pollTimer);
   state.pollTimer = setInterval(async () => {
-    if (state.page !== "training") return;
+    if (state.page !== "training" || document.hidden) return;
     try {
       const st = await apiGet("/api/state");
       renderLiveState(st);
@@ -1399,8 +1399,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const el = document.getElementById("loadingScreen");
     if (el) el.classList.add("is-hidden");
   };
-  const minDelay = new Promise((resolve) => setTimeout(resolve, 3500));
-  const fallbackTimer = setTimeout(hideLoadingScreen, 6000);
+  const minDelay = new Promise((resolve) => setTimeout(resolve, 1200));
+  const fallbackTimer = setTimeout(hideLoadingScreen, 4000);
 
   // Initial load
   try {
