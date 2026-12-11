@@ -159,7 +159,7 @@ class WorkoutHistoryPage(QWidget):
         pr_scroll.setWidget(self.pr_host)
         p_lay.addWidget(pr_scroll, 1)
 
-        # Tab 3: Legacy Calendar & Goals Explorer (preserved Good-GYM stats panel)
+        # Tab 3: Calendar & Goals Explorer
         self.calendar_stats_panel = WorkoutStatsPanel()
         self.calendar_stats_panel.goal_updated.connect(self.goal_updated.emit)
         self.calendar_stats_panel.weekly_goal_updated.connect(self.weekly_goal_updated.emit)

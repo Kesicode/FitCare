@@ -52,7 +52,7 @@ def _make_keypoints_for_angle(left_idx, right_idx, angle_deg):
 
 
 class TestExerciseCounterAndEngine(unittest.TestCase):
-    """Verify preserved Good-GYM counting engine across all exercises + new telemetry."""
+    """Verify FitCare counting engine across all exercises + telemetry."""
 
     def test_all_builtin_exercises_count_accurately(self):
         ec = ExerciseCounter(smoothing_window=1)

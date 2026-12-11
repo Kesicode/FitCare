@@ -251,7 +251,7 @@ class LiveTrainingPage(QWidget):
         sb_lay.addWidget(self.start_btn)
         sb_lay.addLayout(mid_btns)
 
-        # Quick manual rep adjust & quick save row (preserving legacy Good-GYM buttons)
+        # Quick manual rep adjust & quick save row
         adj_row = QHBoxLayout()
         adj_row.setSpacing(6)
         self.decrease_button = QPushButton("-")

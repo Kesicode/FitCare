@@ -30,7 +30,7 @@ class VideoThread(QThread):
         self.inference_height = inference_height
         self._logged_frame_shape = False
         self.max_emit_fps = 30
-        self.debug_camera_stats = os.environ.get("FITCARE_CAMERA_DEBUG") == "1" or os.environ.get("GOOD_GYM_CAMERA_DEBUG") == "1" or os.environ.get("FORMFIT_CAMERA_DEBUG") == "1"
+        self.debug_camera_stats = os.environ.get("FITCARE_CAMERA_DEBUG") == "1"
         self._pending_lock = Lock()
         self._ui_frame_pending = False
         self.cap = None

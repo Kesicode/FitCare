@@ -67,8 +67,7 @@ You can add exercises via **Exercise Library → + Add Custom Exercise** or by e
 
 FitCare is licensed under the **MIT License** (see [LICENSE](LICENSE)).
 
-FitCare preserves and builds upon the open-source pose detection, joint-angle counting, and workout persistence foundation of:
-- **[Good-GYM](https://github.com/yo-WASSUP/Good-GYM)** by Spike Don (MIT License)
-- **[rtmlib / RTMPose](https://github.com/Tau-J/rtmlib)** for ONNX pose estimation
+- **Repository**: [https://github.com/Kesicode/FitCare](https://github.com/Kesicode/FitCare)
+- **Pose Estimation**: [rtmlib / RTMPose](https://github.com/Tau-J/rtmlib) for ONNX pose estimation
 
 *Disclaimer: FitCare provides general fitness movement guidance derived from camera joint-angle measurements. It does not detect injuries or provide medical diagnosis.*

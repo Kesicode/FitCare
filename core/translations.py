@@ -150,7 +150,7 @@ class Translations:
         "gpu_disabled": {"en": "Switched to CPU mode", "zh": "已切换到 CPU 模式"},
         "gpu_not_available": {"en": "No CUDA GPU detected — CPU active", "zh": "未检测到可用 GPU，仅支持 CPU 模式"},
 
-        # About HTML (Preserving Open-Source Good-GYM & rtmlib Attribution)
+        # About HTML
         "about_title": {"en": "About FitCare", "zh": "关于 FitCare"},
         "about_html": {
             "en": """
@@ -182,10 +182,9 @@ class Translations:
                     <li>训练概览、动作库、历史统计与个人纪录面板</li>
                 </ul>
                 <hr/>
-                <p><b>开源致谢（MIT License）：</b></p>
-                <p>FitCare 基于 Spike Don 开源的
-                <a href="https://github.com/yo-WASSUP/Good-GYM">Good-GYM</a> 引擎及
-                <a href="https://github.com/Tau-J/rtmlib">rtmlib / RTMPose</a> 构建。</p>
+                <p><b>Made by Kesicode (MIT License):</b></p>
+                <p>Repository: <a href="https://github.com/Kesicode/FitCare">https://github.com/Kesicode/FitCare</a></p>
+                <p>Powered by <a href="https://github.com/Tau-J/rtmlib">rtmlib / RTMPose</a>.</p>
                 <p><i>提示：FitCare 仅提供基于视觉测量的通用运动反馈，不进行医疗或伤病诊断。</i></p>
             """,
         },
