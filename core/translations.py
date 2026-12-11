@@ -165,10 +165,9 @@ class Translations:
                     <li>Dashboard, Exercise Library, Workout History &amp; Personal Records</li>
                 </ul>
                 <hr/>
-                <p><b>Open-Source Attribution (MIT License):</b></p>
-                <p>FitCare preserves and builds upon the open-source pose detection &amp; counting engine of
-                <a href="https://github.com/yo-WASSUP/Good-GYM">Good-GYM</a> by Spike Don, and
-                <a href="https://github.com/Tau-J/rtmlib">rtmlib / RTMPose</a>.</p>
+                <p><b>Made by Kesicode (MIT License):</b></p>
+                <p>Repository: <a href="https://github.com/Kesicode/FitCare">https://github.com/Kesicode/FitCare</a></p>
+                <p>Powered by <a href="https://github.com/Tau-J/rtmlib">rtmlib / RTMPose</a> for on-device pose estimation.</p>
                 <p><i>Disclaimer: FitCare provides general fitness movement guidance based on camera angle heuristics and does not diagnose medical conditions or injuries.</i></p>
             """,
             "zh": """
